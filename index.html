@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>프라시아전기 겨울 감사제</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #02060D;
+    }
+
+    /* ── Scene wrapper ───────────────────────────────────── */
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Background video ────────────────────────────────── */
+    .bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    /* ── Cinematic vignette: linear layer ────────────────── */
+    /*
+      Pencil: rotation 180° (downward) → CSS: to bottom
+      #07111E44 = rgba(7,17,30,  0.267)
+      #08111FA6 = rgba(8,17,31,  0.651)
+      #02050BE2 = rgba(2,5,11,   0.886)
+    */
+    .vignette-linear {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        to bottom,
+        rgba(7,  17, 30,  0.267) 0%,
+        rgba(8,  17, 31,  0.651) 55%,
+        rgba(2,   5, 11,  0.886) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* ── Cinematic vignette: radial layer ────────────────── */
+    /*
+      Pencil: center {y:0.4} → at 50% 40%
+              size  {w:0.62, h:0.5} → ellipse 62% 50%
+              opacity 0.52 on the whole layer
+      #9ADFFF12 = rgba(154,223,255, 0.071)
+      #030710C4 = rgba(3,  7,  16,  0.769)
+    */
+    .vignette-radial {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0.52;
+      background: radial-gradient(
+        ellipse 62% 50% at 50% 40%,
+        rgba(154, 223, 255, 0.071) 0%,
+        rgba(3,     7,  16, 0.769) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* ── Title hero card ─────────────────────────────────── */
+    /*
+      Pencil canvas: 2560 × 1440
+      Hero frame:    x:520 y:295  w:1520 h:706
+      → left: 520/2560=20.3125%  top: 295/1440=20.486%
+      → width: 1520/2560=59.375%  height: 706/1440=49.028%
+      corner-radius: 44 → 44/2560*100 = 1.7188vw
+    */
+    .title-hero {
+      position: absolute;
+      left: 50%;
+      top:  20.486%;          /* 295/1440 */
+      transform: translateX(-50%);
+      width:  59.375%;        /* 1520/2560 */
+      height: 49.028%;        /* 706/1440  */
+      border-radius: 1.719vw; /* 44/2560   */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      /* Pencil stroke: 2px outside – transparent stroke, design feel only */
+      outline: 0.078vw solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* ── Festival Title Wrap ─────────────────────────────── */
+    /*
+      wrap: 1080×360 inside hero (padding 42,110,48,110)
+      inner width = 1520-220 = 1300 → wrap is centered
+      → wrap width as % of hero: 1080/1520 = 71.05%
+    */
+    .title-wrap {
+      position: relative;
+      width: 71.05%;   /* 1080/1520 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Glow ellipse behind title ───────────────────────── */
+    /*
+      Pencil: 640×144 ellipse, blur 48px, radial gradient
+      #F6D58C55 = rgba(246,213,140, 0.333) at center
+      #A9D9FF22 = rgba(169,217,255, 0.133) at 58%
+      transparent at edge
+    */
+    .title-glow {
+      position: absolute;
+      width:  59.26%;    /* 640/1080 */
+      aspect-ratio: 640 / 144;
+      top:  30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        ellipse 100% 100% at 50% 50%,
+        rgba(246, 213, 140, 0.333)  0%,
+        rgba(169, 217, 255, 0.133) 58%,
+        transparent                100%
+      );
+      filter: blur(3.75vw); /* 48/1280 ≈ 3.75vw at 1280 ref */
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Title image ─────────────────────────────────────── */
+    /*
+      winter.png: 1026×510 inside wrap 1080×360, offset x:27 y:-32
+      width as % of wrap: 1026/1080 = 95%
+      shadows from Pencil:
+        shadow 1: y:18 blur:40 color:#03101F88
+        shadow 2: y:0  blur:18 color:#D9B86A33
+    */
+    .title-img {
+      position: relative;
+      z-index: 1;
+      width: 95%;    /* 1026/1080 */
+      height: auto;
+      filter:
+        drop-shadow(0  1.406vw 3.125vw rgba(3,  16, 31, 0.533))
+        drop-shadow(0  0       1.406vw rgba(217,184,106, 0.200));
+      display: block;
+      /* slight upward offset matching the pen y:-32 relative to the wrap */
+      margin-bottom: 2.96%;   /* 32/1080 ≈ 2.96% of wrap height equivalent */
+    }
+    /* ── Scroll indicator ───────────────────────────────── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 3.47vh;   /* ~50px at 1440 */
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.694vh;
+      opacity: 0;
+      animation: fadeInHint 1s ease 1.2s forwards;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .scroll-hint__label {
+      font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+      font-size: clamp(10px, 0.833vw, 13px);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(210, 230, 255, 0.55);
+    }
+
+    /* Mouse outline */
+    .scroll-hint__mouse {
+      width:  clamp(18px, 1.5625vw, 26px);
+      height: clamp(28px, 2.5vw,    42px);
+      border: 1.5px solid rgba(180, 215, 255, 0.45);
+      border-radius: 999px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Scrolling dot inside mouse */
+    .scroll-hint__dot {
+      width:  2px;
+      height: clamp(5px, 0.556vw, 8px);
+      background: rgba(200, 225, 255, 0.8);
+      border-radius: 999px;
+      position: absolute;
+      top: 22%;
+      animation: scrollDot 1.8s ease-in-out infinite;
+    }
+
+    /* Chevron arrows */
+    .scroll-hint__arrows {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.208vh;
+    }
+
+    .scroll-hint__arrow {
+      width:  clamp(6px, 0.625vw, 10px);
+      height: clamp(6px, 0.625vw, 10px);
+      border-right: 1.5px solid rgba(180, 215, 255, 0.5);
+      border-bottom: 1.5px solid rgba(180, 215, 255, 0.5);
+      transform: rotate(45deg);
+      animation: arrowPulse 1.8s ease-in-out infinite;
+    }
+
+    .scroll-hint__arrow:nth-child(2) {
+      animation-delay: 0.2s;
+      opacity: 0.6;
+    }
+
+    .scroll-hint__arrow:nth-child(3) {
+      animation-delay: 0.4s;
+      opacity: 0.35;
+    }
+
+    @keyframes fadeInHint {
+      from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+      to   { opacity: 1; transform: translateX(-50%) translateY(0);   }
+    }
+
+    @keyframes scrollDot {
+      0%   { top: 22%; opacity: 1;   }
+      60%  { top: 52%; opacity: 0.3; }
+      100% { top: 22%; opacity: 1;   }
+    }
+
+    @keyframes arrowPulse {
+      0%, 100% { opacity: 0.9; }
+      50%       { opacity: 0.2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+
+    <!-- 1. Background video -->
+    <video
+      class="bg-video"
+      src="./bg.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+    ></video>
+
+    <!-- 2. Cinematic vignette – linear gradient -->
+    <div class="vignette-linear" aria-hidden="true"></div>
+
+    <!-- 3. Cinematic vignette – radial gradient -->
+    <div class="vignette-radial" aria-hidden="true"></div>
+
+    <!-- 4. Title hero -->
+    <div class="title-hero">
+      <div class="title-wrap">
+        <div class="title-glow" aria-hidden="true"></div>
+        <img
+          class="title-img"
+          src="./winter.png"
+          alt="프라시아전기 겨울 감사제"
+          draggable="false"
+        />
+      </div>
+    </div>
+
+    <!-- 5. Scroll hint -->
+    <div class="scroll-hint" aria-label="스크롤하여 더 보기">
+      <span class="scroll-hint__label">Scroll</span>
+      <div class="scroll-hint__mouse">
+        <span class="scroll-hint__dot"></span>
+      </div>
+      <div class="scroll-hint__arrows">
+        <span class="scroll-hint__arrow"></span>
+        <span class="scroll-hint__arrow"></span>
+        <span class="scroll-hint__arrow"></span>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
